@@ -107,6 +107,19 @@ def build_admin_blueprint(url_prefix: str):
             abort(400, description="Unsupported image type.")
         safe_name = secure_filename(file_storage.filename)
         unique_name = f"{uuid.uuid4().hex}_{safe_name}"
+
+        # On Vercel the filesystem is read-only and ephemeral, so uploads go
+        # to Vercel Blob storage instead of local disk when it's configured.
+        if os.environ.get("BLOB_READ_WRITE_TOKEN"):
+            from vercel.blob import sync as vercel_blob
+            result = vercel_blob.put_blob(
+                f"uploads/{unique_name}",
+                file_storage.read(),
+                access="public",
+                content_type=file_storage.mimetype,
+            )
+            return result.url
+
         dest = os.path.join(current_app.config["UPLOAD_FOLDER"], unique_name)
         file_storage.save(dest)
         return f"/static/uploads/{unique_name}"

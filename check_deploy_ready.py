@@ -80,7 +80,23 @@ def main():
         warnings.append(
             "RATELIMIT_STORAGE_URI is 'memory://'. Fine for a single process; if you "
             "ever run more than one gunicorn worker, each gets its own counter, so the "
-            "real limit becomes (your limit) x (worker count)."
+            "real limit becomes (your limit) x (worker count). On a serverless host "
+            "(Vercel) it resets on every cold start - point it at a real store (e.g. "
+            "Upstash Redis) if the login rate limit needs to hold up there."
+        )
+
+    if db_url.startswith("sqlite") and os.environ.get("VERCEL"):
+        failures.append(
+            "DATABASE_URL is SQLite but this looks like Vercel. Vercel's filesystem "
+            "is read-only and reset between invocations, so writes would silently "
+            "vanish. Use a real Postgres DATABASE_URL (e.g. Neon) instead."
+        )
+
+    if os.environ.get("VERCEL") and not os.environ.get("BLOB_READ_WRITE_TOKEN"):
+        warnings.append(
+            "BLOB_READ_WRITE_TOKEN is not set. On Vercel, project image uploads fall "
+            "back to local disk, which is read-only/ephemeral there - connect a Vercel "
+            "Blob store to the project so uploads persist."
         )
 
     print("Deploy-readiness check\n" + "=" * 23)

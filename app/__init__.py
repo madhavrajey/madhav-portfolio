@@ -15,7 +15,12 @@ def create_app(config_class: type = Config) -> Flask:
     csrf.init_app(app)
     limiter.init_app(app)
 
-    os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
+    try:
+        os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
+    except OSError:
+        # Read-only filesystem (e.g. Vercel) without the folder already
+        # bundled — harmless as long as uploads go to Blob storage instead.
+        pass
 
     # --- Blueprints -------------------------------------------------------
     from app.public.routes import public_bp
