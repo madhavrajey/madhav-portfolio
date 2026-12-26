@@ -1,0 +1,82 @@
+{% extends "admin/_base.html" %}
+{% set active = 'settings' %}
+{% block admin_title %}Settings{% endblock %}
+{% block admin_content %}
+
+{% if saved %}
+<div class="alert alert-success">{{ "Password updated." if password_changed else "Settings saved." }}</div>
+{% endif %}
+{% if error %}
+<div class="alert alert-error">{{ error }}</div>
+{% endif %}
+
+<div class="admin-panel">
+  <div class="admin-panel-head"><h2>Site Content</h2></div>
+  <form class="admin-form" method="POST" action="{{ url_for('admin.settings_view') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field-row">
+      <label for="display_name">Name</label>
+      <input type="text" id="display_name" name="display_name" value="{{ settings.display_name }}" maxlength="150">
+    </div>
+    <div class="field-row">
+      <label for="tagline">Hero Tagline</label>
+      <input type="text" id="tagline" name="tagline" value="{{ settings.tagline }}" maxlength="300">
+    </div>
+    <div class="field-row">
+      <label for="bio">Bio</label>
+      <textarea id="bio" name="bio" rows="4" maxlength="4000">{{ settings.bio }}</textarea>
+    </div>
+    <div class="form-grid">
+      <div class="field-row">
+        <label for="contact_email">Contact Email</label>
+        <input type="email" id="contact_email" name="contact_email" value="{{ settings.contact_email or '' }}">
+      </div>
+      <div class="field-row">
+        <label for="linkedin_url">LinkedIn URL</label>
+        <input type="url" id="linkedin_url" name="linkedin_url" value="{{ settings.linkedin_url or '' }}">
+      </div>
+    </div>
+    <div class="field-row">
+      <label for="github_url">GitHub URL</label>
+      <input type="url" id="github_url" name="github_url" value="{{ settings.github_url or '' }}">
+    </div>
+    <div class="form-grid">
+      <div class="field-row">
+        <label for="meta_title">SEO Title</label>
+        <input type="text" id="meta_title" name="meta_title" value="{{ settings.meta_title }}" maxlength="200">
+      </div>
+      <div class="field-row">
+        <label for="meta_description">SEO Description</label>
+        <input type="text" id="meta_description" name="meta_description" value="{{ settings.meta_description }}" maxlength="300">
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Save Settings</button>
+    </div>
+  </form>
+</div>
+
+<div class="admin-panel">
+  <div class="admin-panel-head"><h2>Change Password</h2></div>
+  <form class="admin-form" method="POST" action="{{ url_for('admin.change_password') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field-row">
+      <label for="current_password">Current Password</label>
+      <input type="password" id="current_password" name="current_password" required autocomplete="current-password">
+    </div>
+    <div class="form-grid">
+      <div class="field-row">
+        <label for="new_password">New Password</label>
+        <input type="password" id="new_password" name="new_password" required minlength="10" autocomplete="new-password">
+      </div>
+      <div class="field-row">
+        <label for="confirm_password">Confirm New Password</label>
+        <input type="password" id="confirm_password" name="confirm_password" required minlength="10" autocomplete="new-password">
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Update Password</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

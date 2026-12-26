@@ -1,0 +1,491 @@
+{% extends "base.html" %}
+{% block body_class %}public{% endblock %}
+{% block content %}
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div class="bg-grid" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="#home" class="nav-logo">
+      <img src="{{ url_for('static', filename='wolf-favicon.png') }}" alt="" class="nav-logo-icon" aria-hidden="true">
+      <span class="nav-logo-text">
+        <span class="nav-logo-name">{{ settings.display_name }}</span>
+        <span class="nav-logo-sub">Web Developer</span>
+      </span>
+    </a>
+    <nav class="nav-links-container" aria-label="Primary">
+      <div class="nav-links">
+        <a href="#home" class="nav-link active">Home</a>
+        <a href="#about" class="nav-link">About</a>
+        <a href="#services" class="nav-link">Services</a>
+        <a href="#work" class="nav-link">Projects</a>
+        {% if testimonials %}<a href="#testimonials" class="nav-link">Testimonials</a>{% endif %}
+        <a href="#contact" class="nav-link">Contact</a>
+      </div>
+    </nav>
+    <a href="#contact" class="btn btn-primary btn-sm nav-cta">Let's talk <span class="cta-arrow" aria-hidden="true">→</span></a>
+    <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#home">Home</a>
+    <a href="#about">About</a>
+    <a href="#services">Services</a>
+    <a href="#work">Projects</a>
+    {% if testimonials %}<a href="#testimonials">Testimonials</a>{% endif %}
+    <a href="#contact">Contact</a>
+  </div>
+</header>
+
+<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+<main id="main">
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <canvas id="heroWaveCanvas" aria-hidden="true"></canvas>
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <p class="eyebrow">Web Developer</p>
+      <h1 class="hero-title">You bring the idea.<br>I turn it into <span class="text-accent">something people remember.</span></h1>
+      <p class="hero-lede">Hi, I'm {{ settings.display_name }}, a web developer focused on building modern, responsive, and purposeful websites.</p>
+      <p class="hero-sub">I combine clean development, thoughtful user experiences, performance, and security to create websites that are built for real people and real businesses.</p>
+      <div class="hero-actions">
+        <a href="#work" class="btn btn-primary">View My Work <span class="cta-arrow" aria-hidden="true">→</span></a>
+        <a href="#contact" class="btn btn-ghost"><span data-lucide="send" class="btn-icon"></span> Let's Build Something</a>
+      </div>
+      <a href="#work" class="scroll-hint">Explore Projects <span aria-hidden="true">↓</span></a>
+    </div>
+
+    <div class="hero-visual" aria-hidden="true">
+      <div class="hero-visual-layout">
+        <div class="editor-window">
+          <div class="editor-bar">
+            <div class="editor-bar-left">
+              <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+            </div>
+            <div class="editor-tab">
+              <span class="editor-tab-icon">JS</span>
+              <span class="editor-filename">approach.js</span>
+              <span class="editor-tab-close">×</span>
+            </div>
+            <div class="editor-bar-actions">
+              <span class="editor-action-icon" data-lucide="columns-2"></span>
+              <span class="editor-action-icon" data-lucide="maximize-2"></span>
+            </div>
+          </div>
+          <div class="editor-main">
+            <div class="editor-sidebar">
+              <span class="editor-sidebar-icon" data-lucide="files"></span>
+              <span class="editor-sidebar-icon" data-lucide="search"></span>
+              <span class="editor-sidebar-icon" data-lucide="git-branch"></span>
+              <span class="editor-sidebar-icon" data-lucide="play"></span>
+              <span class="editor-sidebar-icon" data-lucide="puzzle"></span>
+              <div class="editor-sidebar-spacer"></div>
+              <span class="editor-sidebar-icon editor-sidebar-bottom" data-lucide="settings"></span>
+            </div>
+            <div class="editor-code-area">
+              <div class="editor-code-line"><span class="ln">1</span><div class="code-bars"><span class="bar bar-purple" style="width:18%"></span><span class="bar bar-white" style="width:14%"></span><span class="bar bar-cyan" style="width:9%"></span></div></div>
+              <div class="editor-code-line"><span class="ln">2</span><div class="code-bars"><span class="bar bar-cyan" style="width:22%"></span><span class="bar bar-green" style="width:30%"></span></div></div>
+              <div class="editor-code-line"><span class="ln">3</span><div class="code-bars"><span class="bar bar-pink" style="width:16%"></span><span class="bar bar-yellow" style="width:25%"></span><span class="bar bar-blue" style="width:12%"></span></div></div>
+              <div class="editor-code-line"><span class="ln">4</span><div class="code-bars"><span class="bar bar-purple" style="width:12%"></span><span class="bar bar-white" style="width:20%"></span></div></div>
+              <div class="editor-code-line"><span class="ln">5</span><div class="code-bars"><span class="bar bar-green" style="width:28%"></span><span class="bar bar-pink" style="width:18%"></span></div></div>
+              <div class="editor-code-line"><span class="ln">6</span><div class="code-bars"><span class="bar bar-yellow" style="width:14%"></span><span class="bar bar-cyan" style="width:22%"></span><span class="bar bar-purple" style="width:10%"></span></div></div>
+              <div class="editor-code-line"><span class="ln">7</span><div class="code-bars"><span class="bar bar-blue" style="width:32%"></span><span class="bar bar-green" style="width:15%"></span></div></div>
+              <div class="editor-code-line"><span class="ln">8</span><div class="code-bars"><span class="bar bar-white" style="width:10%"></span><span class="bar bar-pink" style="width:20%"></span><span class="bar bar-yellow" style="width:16%"></span></div></div>
+              <div class="editor-code-line"><span class="ln">9</span><div class="code-bars"><span class="bar bar-cyan" style="width:18%"></span><span class="bar bar-purple" style="width:28%"></span></div></div>
+              <div class="editor-code-line"><span class="ln">10</span><div class="code-bars"><span class="bar bar-green" style="width:20%"></span><span class="bar bar-blue" style="width:22%"></span><span class="bar bar-pink" style="width:8%"></span></div></div>
+              <div class="editor-code-line"><span class="ln">11</span><div class="code-bars"><span class="bar bar-yellow" style="width:14%"></span><span class="bar bar-white" style="width:18%"></span></div></div>
+              <div class="editor-code-line"><span class="ln">12</span><div class="code-bars"><span class="bar bar-purple" style="width:10%"></span><span class="bar bar-cyan" style="width:16%"></span><span class="bar bar-orange" style="width:12%"></span></div></div>
+              <div class="editor-code-line"><span class="ln">13</span><div class="code-bars"><span class="bar bar-pink" style="width:24%"></span><span class="bar bar-green" style="width:18%"></span></div></div>
+              <div class="editor-code-line"><span class="ln">14</span><div class="code-bars"><span class="bar bar-blue" style="width:8%"></span></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="editor-glow"></div>
+
+        <!-- Floating workflow cards — stacked right column -->
+        <div class="float-cards-stack">
+          <div class="float-card float-card-1">
+            <span class="float-card-icon" data-lucide="lightbulb"></span>
+            <div class="float-card-text">
+              <span class="float-card-title">Plan</span>
+              <span class="float-card-sub">Ideas & Research</span>
+            </div>
+          </div>
+          <div class="float-card float-card-2">
+            <span class="float-card-icon" data-lucide="palette"></span>
+            <div class="float-card-text">
+              <span class="float-card-title">Design</span>
+              <span class="float-card-sub">UI/UX Design</span>
+            </div>
+          </div>
+          <div class="float-card float-card-3">
+            <span class="float-card-icon" data-lucide="code-2"></span>
+            <div class="float-card-text">
+              <span class="float-card-title">Develop</span>
+              <span class="float-card-sub">Write & Build</span>
+            </div>
+          </div>
+          <div class="float-card float-card-4">
+            <span class="float-card-icon" data-lucide="bug"></span>
+            <div class="float-card-text">
+              <span class="float-card-title">Test</span>
+              <span class="float-card-sub">Debug & Improve</span>
+            </div>
+          </div>
+          <div class="float-card float-card-5">
+            <span class="float-card-icon" data-lucide="rocket"></span>
+            <div class="float-card-text">
+              <span class="float-card-title">Deploy</span>
+              <span class="float-card-sub">Launch & Scale</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- TECHNOLOGIES -->
+<section class="technology-strip" aria-label="Technologies I work with">
+  <div class="section-inner">
+    <p class="eyebrow">Technologies I work with</p>
+    <div class="technology-list">
+      <div class="technology-item"><img class="technology-mark" src="https://cdn.simpleicons.org/html5/E34F26" alt="" aria-hidden="true"><span>HTML5</span></div>
+      <div class="technology-item"><img class="technology-mark" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg" alt="" aria-hidden="true"><span>CSS3</span></div>
+      <div class="technology-item"><img class="technology-mark" src="https://cdn.simpleicons.org/javascript/F7DF1E" alt="" aria-hidden="true"><span>JavaScript</span></div>
+      <div class="technology-item"><img class="technology-mark" src="https://cdn.simpleicons.org/python/3776AB" alt="" aria-hidden="true"><span>Python</span></div>
+      <div class="technology-item"><img class="technology-mark" src="https://cdn.simpleicons.org/flask/FFFFFF" alt="" aria-hidden="true"><span>Flask</span></div>
+      <div class="technology-item"><img class="technology-mark" src="https://cdn.simpleicons.org/postgresql/4169E1" alt="" aria-hidden="true"><span>PostgreSQL</span></div>
+      <div class="technology-item"><img class="technology-mark" src="https://cdn.simpleicons.org/sqlalchemy/D71F00" alt="" aria-hidden="true"><span>SQLAlchemy</span></div>
+      <div class="technology-item"><img class="technology-mark" src="https://cdn.simpleicons.org/git/F05032" alt="" aria-hidden="true"><span>Git</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="section" id="about">
+  <div class="section-inner">
+    <div class="section-head">
+      <p class="eyebrow">About Me</p>
+      <h2>You bring the idea. I turn it into something people remember.</h2>
+    </div>
+    <div class="about-grid">
+      <p class="about-text">
+        {{ settings.bio if settings.bio else "Hi, I'm " + settings.display_name + ", a web developer focused on building modern, responsive, and purposeful websites. I care about more than just making things look good — I focus on clean development, smooth user experiences, performance, and security." }}
+      </p>
+      <ul class="about-tags" role="list">
+        <li>Web Development</li>
+        <li>Responsive Design</li>
+        <li>Performance</li>
+        <li>Security</li>
+        <li>Problem Solving</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- WHY WORK WITH ME -->
+<section class="section section-alt" id="why">
+  <div class="section-inner">
+    <div class="section-head">
+      <p class="eyebrow">Why Work With Me</p>
+      <h2>I don't just build websites. I build solutions.</h2>
+      <p class="section-lede">I take the time to understand your goal, keep communication simple, and turn your idea into a website that is professional, practical, and ready to grow with your business.</p>
+    </div>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <h3>Purposeful Development</h3>
+        <p>Websites built around the actual goal, not unnecessary features.</p>
+      </div>
+      <div class="feature-card">
+        <h3>Responsive Experience</h3>
+        <p>Interfaces that work smoothly across desktop, tablet, and mobile.</p>
+      </div>
+      <div class="feature-card">
+        <h3>Performance</h3>
+        <p>Clean implementation focused on fast loading and efficient interactions.</p>
+      </div>
+      <div class="feature-card">
+        <h3>Security</h3>
+        <p>Security-conscious development practices from the beginning.</p>
+      </div>
+      <div class="feature-card">
+        <h3>Clear Communication</h3>
+        <p>Simple communication and transparent progress throughout the project.</p>
+      </div>
+      <div class="feature-card">
+        <h3>Scalable Solutions</h3>
+        <p>Websites built to evolve as your business grows.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="section" id="services">
+  <div class="section-inner">
+    <div class="section-head">
+      <p class="eyebrow">Services</p>
+      <h2>What I can build for you</h2>
+    </div>
+    <div class="services-grid">
+      <div class="service-card">
+        <div class="service-icon" data-lucide="code-2"></div>
+        <h3>Website Development</h3>
+        <p>Modern, responsive websites built for businesses, brands, and individuals.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon" data-lucide="briefcase"></div>
+        <h3>Business Websites</h3>
+        <p>Professional websites designed to establish credibility and generate leads.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon" data-lucide="user"></div>
+        <h3>Portfolio Websites</h3>
+        <p>Personal portfolios that showcase work and experience.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon" data-lucide="rocket"></div>
+        <h3>Landing Pages</h3>
+        <p>Focused landing pages designed around a specific business objective.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon" data-lucide="refresh-cw"></div>
+        <h3>Website Redesign</h3>
+        <p>Modernize outdated websites with improved UI, responsiveness, and structure.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon" data-lucide="shield-check"></div>
+        <h3>Website Maintenance</h3>
+        <p>Updates, improvements, bug fixes, security updates, and ongoing support.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section class="section section-alt" id="work">
+  <div class="section-inner">
+    <div class="section-head">
+      <p class="eyebrow">Selected Work</p>
+      <h2>Projects</h2>
+      <p class="section-lede">A collection of projects focused on solving real problems through thoughtful design and development.</p>
+    </div>
+
+    {% if categories %}
+    <div class="filter-bar" role="tablist" aria-label="Filter projects by category">
+      <button class="filter-btn active" data-filter="all" role="tab" aria-selected="true">All</button>
+      {% for cat in categories %}
+      <button class="filter-btn" data-filter="{{ cat }}" role="tab" aria-selected="false">{{ cat }}</button>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if projects %}
+    <div class="project-grid" id="projectGrid">
+      {% for p in projects %}
+      <article class="project-card {% if p.featured %}featured{% endif %}" data-category="{{ p.category }}">
+        <div class="project-image">
+          {% if p.image_path %}
+          <img src="{{ p.image_path }}" alt="Screenshot of {{ p.title }}" loading="lazy">
+          <button type="button" class="preview-trigger" aria-label="Preview the full page of {{ p.title }}" aria-haspopup="dialog">
+            <span class="preview-hint" aria-hidden="true">Preview</span>
+          </button>
+          {% else %}
+          <div class="project-image-placeholder" aria-hidden="true"><span data-lucide="layout-template"></span></div>
+          {% endif %}
+          {% if p.featured %}<span class="featured-badge">Featured</span>{% endif %}
+        </div>
+        <div class="project-body">
+          <p class="project-category">{{ p.category }}</p>
+          <h3 class="project-title">{{ p.title }}</h3>
+          <p class="project-desc">{{ p.short_description }}</p>
+          <div class="project-tags">
+            {% for tech in p.tech_list() %}<span class="tag">{{ tech }}</span>{% endfor %}
+          </div>
+          {% if p.live_url %}
+          <a href="{{ p.live_url }}" class="project-link" target="_blank" rel="noopener noreferrer">
+            View Project <span class="arrow" aria-hidden="true">→</span>
+          </a>
+          {% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <p>Projects are currently being updated. Check back soon.</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+{% if testimonials %}
+<section class="section section-alt" id="testimonials">
+  <div class="section-inner">
+    <div class="section-head">
+      <p class="eyebrow">Testimonials</p>
+      <h2>What clients say</h2>
+    </div>
+    <div class="testimonial-grid">
+      {% for t in testimonials %}
+      <figure class="testimonial-card">
+        <div class="rating" aria-label="{{ t.rating }} out of 5 stars">
+          {% for i in range(t.rating) %}★{% endfor %}{% for i in range(5 - t.rating) %}<span class="star-empty">★</span>{% endfor %}
+        </div>
+        <blockquote>{{ t.message }}</blockquote>
+        <figcaption>
+          <span class="testimonial-name">{{ t.client_name }}</span>
+          {% if t.role_company %}<span class="testimonial-role">{{ t.role_company }}</span>{% endif %}
+        </figcaption>
+      </figure>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- PROCESS -->
+<section class="section process-section" aria-labelledby="process-title">
+  <div class="section-inner process-layout">
+    <div class="process-copy">
+      <p class="eyebrow">My Process</p>
+      <h2 id="process-title">From Idea to Launch</h2>
+      <p class="section-lede">A simple and effective process to deliver high-quality results.</p>
+    </div>
+    <div class="process-steps">
+      <article class="process-step">
+        <div class="process-step-top"><span class="process-step-number">01</span><span class="process-step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5A5 5 0 0 0 18 8a6 6 0 0 0-12 0c0 1.3.5 2.5 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6M10 22h4M10 14h4"/></svg></span></div>
+        <h3>Plan</h3>
+        <p>Understand requirements and research solutions.</p>
+      </article>
+      <article class="process-step">
+        <div class="process-step-top"><span class="process-step-number">02</span><span class="process-step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 1 10-10c0 1.7-1.3 3-3 3h-1.5a1.5 1.5 0 0 0-1.2 2.4l.4.5A2 2 0 0 1 15 21h-3Z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="10.5" cy="6.5" r="1"/><circle cx="15.5" cy="7.5" r="1"/></svg></span></div>
+        <h3>Design</h3>
+        <p>Create wireframes and modern UI design.</p>
+      </article>
+      <article class="process-step">
+        <div class="process-step-top"><span class="process-step-number">03</span><span class="process-step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6m5-14-2 16"/></svg></span></div>
+        <h3>Develop</h3>
+        <p>Write clean, scalable and tested code.</p>
+      </article>
+      <article class="process-step">
+        <div class="process-step-top"><span class="process-step-number">04</span><span class="process-step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.7.7-1.79.02-2.47a1.7 1.7 0 0 0-2.42-.02Z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6.05 11A22 22 0 0 1 12 15Z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg></span></div>
+        <h3>Launch</h3>
+        <p>Deploy and provide ongoing support.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="section" id="contact">
+  <div class="section-inner contact-inner">
+    <div class="contact-copy">
+      <p class="eyebrow">Contact</p>
+      <h2>Have an idea? Let's build it.</h2>
+      <p class="section-lede">Let's build something useful, fast, and memorable.</p>
+      {% if settings.contact_email %}
+      <button class="copy-email" id="copyEmailBtn" data-email="{{ settings.contact_email }}" type="button">
+        <span data-lucide="mail"></span> {{ settings.contact_email }}
+      </button>
+      {% endif %}
+      <div class="social-links">
+        {% if settings.linkedin_url %}<a href="{{ settings.linkedin_url }}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">LinkedIn</a>{% endif %}
+        {% if settings.github_url %}<a href="{{ settings.github_url }}" target="_blank" rel="noopener noreferrer" aria-label="GitHub">GitHub</a>{% endif %}
+      </div>
+    </div>
+
+    <form class="contact-form" id="contactForm" novalidate>
+      <div class="field-row">
+        <label for="name">Name</label>
+        <input type="text" id="name" name="name" required minlength="2" maxlength="150" autocomplete="name">
+        <span class="field-error" data-error-for="name"></span>
+      </div>
+      <div class="field-row">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" required maxlength="255" autocomplete="email">
+        <span class="field-error" data-error-for="email"></span>
+      </div>
+      <div class="field-row">
+        <label for="project_type">Project Type</label>
+        <select id="project_type" name="project_type">
+          <option value="">Select one</option>
+          <option>Business Website</option>
+          <option>Portfolio Website</option>
+          <option>Landing Page</option>
+          <option>Redesign</option>
+          <option>Maintenance</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <label for="message">Message</label>
+        <textarea id="message" name="message" rows="5" required minlength="10" maxlength="5000"></textarea>
+        <span class="field-error" data-error-for="message"></span>
+      </div>
+      <!-- Honeypot field — hidden from real users, catches simple bots -->
+      <div class="hp-field" aria-hidden="true">
+        <label for="company_website">Company Website</label>
+        <input type="text" id="company_website" name="company_website" tabindex="-1" autocomplete="off">
+      </div>
+      <button type="submit" class="btn btn-primary btn-block" id="contactSubmit">
+        <span class="btn-label">Send Message</span>
+      </button>
+      <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="footer-brand-heading">
+        <img src="{{ url_for('static', filename='wolf-favicon.png') }}" alt="" class="footer-brand-icon" aria-hidden="true">
+        <div>
+          <p class="footer-logo">{{ settings.display_name }}</p>
+          <span class="footer-brand-sub">Web Developer</span>
+        </div>
+      </div>
+      <p>Building modern web experiences with clean code and meaningful design.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <a href="#home">Home</a>
+      <a href="#about">About</a>
+      <a href="#work">Projects</a>
+      <a href="#services">Services</a>
+    </div>
+    <div class="footer-col">
+      <h4>Resources</h4>
+      <a href="#contact">Contact</a>
+      {% if testimonials %}<a href="#testimonials">Testimonials</a>{% endif %}
+    </div>
+    <div class="footer-col footer-social">
+      <h4>Follow Me</h4>
+      <div class="footer-social-links">
+        {% if settings.linkedin_url %}<a class="footer-social-icon" href="{{ settings.linkedin_url }}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><img src="https://cdn.simpleicons.org/linkedin/FFFFFF" alt="" aria-hidden="true"></a>{% endif %}
+        {% if settings.github_url %}<a class="footer-social-icon" href="{{ settings.github_url }}" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><img src="https://cdn.simpleicons.org/github/FFFFFF" alt="" aria-hidden="true"></a>{% endif %}
+        {% if settings.contact_email %}<a class="footer-social-icon" href="mailto:{{ settings.contact_email }}" aria-label="Email"><span data-lucide="mail" aria-hidden="true"></span></a>{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 {{ settings.display_name }}. All rights reserved.</p>
+  </div>
+</footer>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/main.js') }}?v=5" defer></script>
+{% endblock %}

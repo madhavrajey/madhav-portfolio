@@ -1,0 +1,51 @@
+{% extends "admin/_base.html" %}
+{% set active = 'projects' %}
+{% block admin_title %}Projects{% endblock %}
+{% block admin_content %}
+<div class="admin-panel">
+  <div class="admin-panel-head">
+    <h2>All Projects</h2>
+    <a href="{{ url_for('admin.project_new') }}" class="btn btn-primary btn-sm">+ Add Project</a>
+  </div>
+
+  {% if projects %}
+  <table class="admin-table">
+    <thead>
+      <tr><th>Title</th><th>Category</th><th>Status</th><th>Featured</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      {% for p in projects %}
+      <tr data-project-id="{{ p.id }}">
+        <td>{{ p.title }}</td>
+        <td>{{ p.category }}</td>
+        <td><span class="status-pill status-{{ p.status }}" data-status-pill>{{ p.status }}</span></td>
+        <td>{{ "Yes" if p.featured else "—" }}</td>
+        <td class="actions-cell">
+          <a href="{{ url_for('admin.project_edit', project_id=p.id) }}" class="link-action">Edit</a>
+          <button type="button" class="link-action toggle-status-btn"
+                  data-url="{{ url_for('admin.api_project_toggle_status', project_id=p.id) }}">
+            {{ "Unpublish" if p.status == "published" else "Publish" }}
+          </button>
+          <button type="button" class="link-action danger delete-btn"
+                  data-url="{{ url_for('admin.api_project_delete', project_id=p.id) }}"
+                  data-confirm="Delete “{{ p.title }}”? This can't be undone.">
+            Delete
+          </button>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="admin-empty">No projects yet. <a href="{{ url_for('admin.project_new') }}">Add your first project</a>.</p>
+  {% endif %}
+</div>
+
+<dialog id="confirmDialog" class="confirm-dialog">
+  <p id="confirmMessage"></p>
+  <div class="confirm-actions">
+    <button type="button" class="btn btn-ghost" id="confirmCancel">Cancel</button>
+    <button type="button" class="btn btn-danger" id="confirmOk">Delete</button>
+  </div>
+</dialog>
+{% endblock %}

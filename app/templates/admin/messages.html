@@ -1,0 +1,31 @@
+{% extends "admin/_base.html" %}
+{% set active = 'messages' %}
+{% block admin_title %}Messages{% endblock %}
+{% block admin_content %}
+<div class="admin-panel">
+  {% if items %}
+  <div class="message-list">
+    {% for m in items %}
+    <div class="message-card {{ 'unread' if not m.is_read else '' }}" data-message-id="{{ m.id }}">
+      <div class="message-head">
+        <div>
+          <strong>{{ m.name }}</strong>
+          <span class="muted">{{ m.email }}</span>
+        </div>
+        <span class="muted">{{ m.created_at.strftime('%b %d, %Y %I:%M %p') }}</span>
+      </div>
+      {% if m.project_type %}<p class="message-type">{{ m.project_type }}</p>{% endif %}
+      <p class="message-body">{{ m.message }}</p>
+      {% if not m.is_read %}
+      <button type="button" class="link-action mark-read-btn" data-url="{{ url_for('admin.api_message_mark_read', m_id=m.id) }}">
+        Mark as read
+      </button>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="admin-empty">No messages yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

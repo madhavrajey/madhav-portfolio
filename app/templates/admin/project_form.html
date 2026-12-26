@@ -1,0 +1,79 @@
+{% extends "admin/_base.html" %}
+{% set active = 'projects' %}
+{% block admin_title %}{{ "Edit Project" if project else "Add Project" }}{% endblock %}
+{% block admin_content %}
+<form class="admin-form" id="projectForm"
+      data-url="{{ url_for('admin.api_project_update', project_id=project.id) if project else url_for('admin.api_project_create') }}"
+      enctype="multipart/form-data">
+  <div class="form-grid">
+    <div class="field-row">
+      <label for="title">Project Title</label>
+      <input type="text" id="title" name="title" required maxlength="200" value="{{ project.title if project else '' }}">
+    </div>
+    <div class="field-row">
+      <label for="category">Category</label>
+      <select id="category" name="category">
+        {% for c in ["Websites", "Web Apps", "Landing Pages", "Other"] %}
+        <option value="{{ c }}" {{ "selected" if project and project.category == c else "" }}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+
+  <div class="field-row">
+    <label for="short_description">Short Description</label>
+    <input type="text" id="short_description" name="short_description" maxlength="300"
+           value="{{ project.short_description if project else '' }}">
+  </div>
+
+  <div class="field-row">
+    <label for="description">Full Description</label>
+    <textarea id="description" name="description" rows="6">{{ project.description if project else '' }}</textarea>
+  </div>
+
+  <div class="form-grid">
+    <div class="field-row">
+      <label for="live_url">Live Demo URL</label>
+      <input type="url" id="live_url" name="live_url" value="{{ project.live_url if project else '' }}">
+    </div>
+    <div class="field-row">
+      <label for="github_url">GitHub URL</label>
+      <input type="url" id="github_url" name="github_url" value="{{ project.github_url if project else '' }}">
+    </div>
+  </div>
+
+  <div class="field-row">
+    <label for="technologies">Technologies (comma-separated)</label>
+    <input type="text" id="technologies" name="technologies" placeholder="React, Node.js, MongoDB"
+           value="{{ project.technologies if project else '' }}">
+  </div>
+
+  <div class="field-row">
+    <label for="image">Project Image</label>
+    <input type="file" id="image" name="image" accept="image/png,image/jpeg,image/webp,image/gif">
+    {% if project and project.image_path %}
+    <img src="{{ project.image_path }}" alt="" class="current-image-preview">
+    {% endif %}
+  </div>
+
+  <div class="form-grid">
+    <label class="checkbox-row">
+      <input type="checkbox" name="featured" {{ "checked" if project and project.featured else "" }}>
+      Featured Project
+    </label>
+    <div class="field-row">
+      <label for="status">Publication Status</label>
+      <select id="status" name="status">
+        <option value="draft" {{ "selected" if not project or project.status == "draft" else "" }}>Draft</option>
+        <option value="published" {{ "selected" if project and project.status == "published" else "" }}>Published</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <a href="{{ url_for('admin.projects_list') }}" class="btn btn-ghost">Cancel</a>
+    <button type="submit" class="btn btn-primary">{{ "Save Changes" if project else "Create Project" }}</button>
+  </div>
+  <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+</form>
+{% endblock %}

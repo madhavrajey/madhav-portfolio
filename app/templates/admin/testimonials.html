@@ -1,0 +1,77 @@
+{% extends "admin/_base.html" %}
+{% set active = 'testimonials' %}
+{% block admin_title %}Testimonials{% endblock %}
+{% block admin_content %}
+
+<div class="admin-panel">
+  <div class="admin-panel-head"><h2>Add Testimonial</h2></div>
+  <form class="admin-form" id="testimonialForm" data-url="{{ url_for('admin.api_testimonial_create') }}">
+    <div class="form-grid">
+      <div class="field-row">
+        <label for="client_name">Client Name</label>
+        <input type="text" id="client_name" name="client_name" required maxlength="150">
+      </div>
+      <div class="field-row">
+        <label for="role_company">Role / Company</label>
+        <input type="text" id="role_company" name="role_company" maxlength="200">
+      </div>
+    </div>
+    <div class="field-row">
+      <label for="message">Message</label>
+      <textarea id="message" name="message" rows="4" required></textarea>
+    </div>
+    <div class="form-grid">
+      <div class="field-row">
+        <label for="rating">Rating (1–5)</label>
+        <input type="number" id="rating" name="rating" min="1" max="5" value="5">
+      </div>
+      <label class="checkbox-row">
+        <input type="checkbox" name="published" checked>
+        Publish immediately
+      </label>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Add Testimonial</button>
+    </div>
+    <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+  </form>
+</div>
+
+<div class="admin-panel">
+  <div class="admin-panel-head"><h2>Existing Testimonials</h2></div>
+  {% if items %}
+  <table class="admin-table">
+    <thead><tr><th>Client</th><th>Rating</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for t in items %}
+      <tr>
+        <td>{{ t.client_name }}{% if t.role_company %} <span class="muted">— {{ t.role_company }}</span>{% endif %}</td>
+        <td>{{ t.rating }}/5</td>
+        <td><span class="status-pill status-{{ 'published' if t.published else 'draft' }}">{{ "published" if t.published else "hidden" }}</span></td>
+        <td class="actions-cell">
+          <button type="button" class="link-action toggle-status-btn" data-url="{{ url_for('admin.api_testimonial_toggle', t_id=t.id) }}">
+            {{ "Hide" if t.published else "Publish" }}
+          </button>
+          <button type="button" class="link-action danger delete-btn"
+                  data-url="{{ url_for('admin.api_testimonial_delete', t_id=t.id) }}"
+                  data-confirm="Delete testimonial from {{ t.client_name }}?">
+            Delete
+          </button>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="admin-empty">No testimonials yet.</p>
+  {% endif %}
+</div>
+
+<dialog id="confirmDialog" class="confirm-dialog">
+  <p id="confirmMessage"></p>
+  <div class="confirm-actions">
+    <button type="button" class="btn btn-ghost" id="confirmCancel">Cancel</button>
+    <button type="button" class="btn btn-danger" id="confirmOk">Delete</button>
+  </div>
+</dialog>
+{% endblock %}

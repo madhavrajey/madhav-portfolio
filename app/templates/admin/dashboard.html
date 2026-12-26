@@ -1,0 +1,63 @@
+{% extends "admin/_base.html" %}
+{% set active = 'dashboard' %}
+{% block admin_title %}Overview{% endblock %}
+{% block admin_content %}
+<p class="admin-welcome">Welcome back, {{ admin.email.split('@')[0] }}</p>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <span class="stat-label">Total Projects</span>
+    <span class="stat-value">{{ total }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Published</span>
+    <span class="stat-value">{{ published }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Drafts</span>
+    <span class="stat-value">{{ drafts }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Testimonials</span>
+    <span class="stat-value">{{ testimonials }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Unread Messages</span>
+    <span class="stat-value">{{ unread_messages }}</span>
+  </div>
+</div>
+
+<div class="admin-panel">
+  <div class="admin-panel-head">
+    <h2>Quick Actions</h2>
+  </div>
+  <div class="quick-actions">
+    <a href="{{ url_for('admin.project_new') }}" class="btn btn-primary">+ Add Project</a>
+    <a href="{{ url_for('admin.projects_list') }}" class="btn btn-ghost">Manage Projects</a>
+    <a href="{{ url_for('admin.settings_view') }}" class="btn btn-ghost">Settings</a>
+  </div>
+</div>
+
+<div class="admin-panel">
+  <div class="admin-panel-head">
+    <h2>Recent Projects</h2>
+  </div>
+  {% if recent %}
+  <table class="admin-table">
+    <thead><tr><th>Title</th><th>Category</th><th>Status</th><th>Updated</th></tr></thead>
+    <tbody>
+      {% for p in recent %}
+      <tr>
+        <td>{{ p.title }}</td>
+        <td>{{ p.category }}</td>
+        <td><span class="status-pill status-{{ p.status }}">{{ p.status }}</span></td>
+        <td>{{ p.updated_at.strftime('%b %d, %Y') }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="admin-empty">No projects yet. Add your first one to get started.</p>
+  {% endif %}
+</div>
+{% endblock %}
