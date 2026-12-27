@@ -17,7 +17,9 @@ Security notes
 - Login errors are intentionally generic ("Invalid email or password") so
   the response never reveals whether a given email exists.
 """
-from datetime import timedelta
+import hashlib
+import secrets
+from datetime import timedelta, timezone
 from functools import wraps
 
 from argon2 import PasswordHasher
@@ -31,6 +33,8 @@ _ph = PasswordHasher(time_cost=3, memory_cost=65536, parallelism=2)
 
 MAX_FAILED_ATTEMPTS = 5
 LOCKOUT_MINUTES = 15
+MIN_PASSWORD_LENGTH = 10
+RESET_TOKEN_TTL_MINUTES = 30
 
 
 def hash_password(plain_password: str) -> str:
@@ -85,6 +89,59 @@ def attempt_login(email: str, password: str) -> tuple[bool, str]:
 
     db.session.commit()
     return False, generic_error
+
+
+def _hash_token(raw_token: str) -> str:
+    return hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+
+
+def start_password_reset(email: str) -> str | None:
+    """Issues a fresh reset token for this email, if an account exists.
+
+    Returns the raw token (to put in the emailed link) or None. Callers
+    must show the same generic response either way, so this form can't be
+    used to discover which emails have an admin account.
+    """
+    email = (email or "").strip().lower()
+    admin = Admin.query.filter_by(email=email).first()
+    if not admin:
+        return None
+
+    raw_token = secrets.token_urlsafe(32)
+    admin.reset_token_hash = _hash_token(raw_token)
+    admin.reset_token_expires_at = utcnow() + timedelta(minutes=RESET_TOKEN_TTL_MINUTES)
+    db.session.commit()
+    return raw_token
+
+
+def verify_reset_token(raw_token: str) -> Admin | None:
+    """Returns the Admin a still-valid reset token belongs to, else None."""
+    if not raw_token:
+        return None
+
+    admin = Admin.query.filter_by(reset_token_hash=_hash_token(raw_token)).first()
+    if not admin or not admin.reset_token_expires_at:
+        return None
+
+    expires_at = admin.reset_token_expires_at
+    # Same naive-vs-aware normalization as Admin.is_locked() - SQLite drops
+    # the timezone on round-trip, PostgreSQL does not.
+    if expires_at.tzinfo is None:
+        expires_at = expires_at.replace(tzinfo=timezone.utc)
+    if expires_at < utcnow():
+        return None
+
+    return admin
+
+
+def complete_password_reset(admin: Admin, new_password: str) -> None:
+    """Sets a new password and clears the token (single-use) and any lockout."""
+    admin.password_hash = hash_password(new_password)
+    admin.reset_token_hash = None
+    admin.reset_token_expires_at = None
+    admin.failed_login_attempts = 0
+    admin.locked_until = None
+    db.session.commit()
 
 
 def logout():

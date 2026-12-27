@@ -9,8 +9,13 @@ from werkzeug.utils import secure_filename
 
 from app.extensions import db, limiter
 from app.models import Project, Testimonial, SiteSettings, ContactMessage, slugify
-from app.auth import attempt_login, logout, admin_required, current_admin, hash_password
+from app.auth import (
+    attempt_login, logout, admin_required, current_admin, hash_password,
+    start_password_reset, verify_reset_token, complete_password_reset,
+    MIN_PASSWORD_LENGTH, RESET_TOKEN_TTL_MINUTES,
+)
 from app.validators import clean_text, is_valid_email
+from app.mailer import send_email
 
 
 def build_admin_blueprint(url_prefix: str):
@@ -45,12 +50,71 @@ def build_admin_blueprint(url_prefix: str):
                 return redirect(url_for("admin.dashboard"))
             error = message
 
-        return render_template("admin/login.html", error=error)
+        reset_success = request.args.get("reset") == "ok"
+        return render_template("admin/login.html", error=error, reset_success=reset_success)
 
     @admin_bp.route("/logout", methods=["POST"])
     def logout_view():
         logout()
         return redirect(url_for("admin.login"))
+
+    @admin_bp.route("/forgot-password", methods=["GET", "POST"])
+    @limiter.limit("5 per hour")
+    def forgot_password():
+        if session.get("admin_id"):
+            return redirect(url_for("admin.dashboard"))
+
+        sent = False
+        if request.method == "POST":
+            email = request.form.get("email", "")
+            token = start_password_reset(email)
+            if token:
+                reset_url = url_for("admin.reset_password", token=token, _external=True)
+                sent_ok = send_email(
+                    subject="Reset your admin password",
+                    to=email.strip().lower(),
+                    body=(
+                        "A password reset was requested for your admin account.\n\n"
+                        f"Reset it here (this link expires in {RESET_TOKEN_TTL_MINUTES} minutes):\n"
+                        f"{reset_url}\n\n"
+                        "If you didn't request this, you can safely ignore this email - "
+                        "your password won't change unless that link is used."
+                    ),
+                )
+                if not sent_ok:
+                    current_app.logger.warning(
+                        "Password reset token was issued but the email could not be sent "
+                        "(SMTP not configured or send failed)."
+                    )
+            # Always the same response whether or not the email exists, so
+            # this form can't be used to discover admin accounts.
+            sent = True
+
+        return render_template("admin/forgot_password.html", sent=sent)
+
+    @admin_bp.route("/reset-password/<token>", methods=["GET", "POST"])
+    @limiter.limit("10 per hour")
+    def reset_password(token):
+        if session.get("admin_id"):
+            return redirect(url_for("admin.dashboard"))
+
+        admin = verify_reset_token(token)
+        if not admin:
+            return render_template("admin/reset_password.html", invalid=True)
+
+        error = None
+        if request.method == "POST":
+            password = request.form.get("password", "")
+            confirm = request.form.get("confirm_password", "")
+            if password != confirm:
+                error = "Passwords do not match."
+            elif len(password) < MIN_PASSWORD_LENGTH:
+                error = f"Password must be at least {MIN_PASSWORD_LENGTH} characters."
+            else:
+                complete_password_reset(admin, password)
+                return redirect(url_for("admin.login", reset="ok"))
+
+        return render_template("admin/reset_password.html", invalid=False, error=error)
 
     # ------------------------------------------------------------------
     # Dashboard

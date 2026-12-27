@@ -1,12 +1,9 @@
-import smtplib
-import ssl
-from email.message import EmailMessage
-
 from flask import Blueprint, render_template, request, jsonify, send_from_directory, current_app
 
 from app.extensions import db, limiter
 from app.models import Project, Testimonial, SiteSettings, ContactMessage
 from app.validators import validate_contact_form, clean_text
+from app.mailer import send_email
 
 public_bp = Blueprint("public", __name__)
 
@@ -64,45 +61,19 @@ def contact():
     db.session.commit()
 
     recipient = current_app.config.get("CONTACT_NOTIFY_EMAIL") or "madhaavrajey@gmail.com"
-    smtp_host = current_app.config.get("SMTP_HOST")
-    if smtp_host and recipient:
-        email = EmailMessage()
-        email["Subject"] = f"New portfolio contact message from {msg.name}"
-        email["From"] = current_app.config.get("SMTP_USERNAME") or recipient
-        email["To"] = recipient
-        email["Reply-To"] = msg.email
-        email.set_content(
+    send_email(
+        subject=f"New portfolio contact message from {msg.name}",
+        to=recipient,
+        reply_to=msg.email,
+        body=(
             f"Name: {msg.name}\n"
             f"Email: {msg.email}\n"
             f"Project type: {msg.project_type or 'Not specified'}\n\n"
             f"{msg.message}"
-        )
-
-        try:
-            smtp_port = current_app.config.get("SMTP_PORT", 587)
-            if smtp_port == 465:
-                with smtplib.SMTP_SSL(
-                    smtp_host, smtp_port, context=ssl.create_default_context(), timeout=10
-                ) as smtp:
-                    _send_contact_email(smtp, email)
-            else:
-                with smtplib.SMTP(smtp_host, smtp_port, timeout=10) as smtp:
-                    smtp.starttls(context=ssl.create_default_context())
-                    _send_contact_email(smtp, email)
-        except (OSError, smtplib.SMTPException):
-            current_app.logger.exception(
-                "Contact message was saved, but its email notification could not be sent."
-            )
+        ),
+    )
 
     return jsonify(success=True, message="Thanks for reaching out. Your message has been received.")
-
-
-def _send_contact_email(smtp, email):
-    username = current_app.config.get("SMTP_USERNAME")
-    password = current_app.config.get("SMTP_PASSWORD")
-    if username and password:
-        smtp.login(username, password)
-    smtp.send_message(email)
 
 
 @public_bp.route("/robots.txt")

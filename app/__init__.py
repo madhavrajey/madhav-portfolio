@@ -1,9 +1,38 @@
 import os
 
 from flask import Flask
+from sqlalchemy import inspect, text
 
 from app.config import Config
 from app.extensions import db, csrf, limiter
+
+
+def _ensure_admin_reset_columns():
+    """Adds the forgot-password columns to an already-existing admins table.
+
+    This project has no migration framework - db.create_all() only creates
+    missing tables, so a database created before these columns existed (the
+    local SQLite file, the production Neon database) would otherwise never
+    get them. Safe to call on every startup: it checks for each column
+    before adding it.
+    """
+    inspector = inspect(db.engine)
+    if "admins" not in inspector.get_table_names():
+        return
+
+    existing = {c["name"] for c in inspector.get_columns("admins")}
+    ts_type = "TIMESTAMPTZ" if db.engine.dialect.name == "postgresql" else "TIMESTAMP"
+    additions = {
+        "reset_token_hash": "VARCHAR(64)",
+        "reset_token_expires_at": ts_type,
+    }
+    with db.engine.begin() as conn:
+        for column, col_type in additions.items():
+            if column not in existing:
+                try:
+                    conn.execute(text(f"ALTER TABLE admins ADD COLUMN {column} {col_type}"))
+                except Exception:
+                    pass
 
 
 def create_app(config_class: type = Config) -> Flask:
@@ -76,5 +105,6 @@ def create_app(config_class: type = Config) -> Flask:
 
     with app.app_context():
         db.create_all()
+        _ensure_admin_reset_columns()
 
     return app

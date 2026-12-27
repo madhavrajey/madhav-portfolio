@@ -29,6 +29,13 @@ class Admin(db.Model):
     locked_until = db.Column(db.DateTime(timezone=True), nullable=True)
     last_login_at = db.Column(db.DateTime(timezone=True), nullable=True)
 
+    # Forgot-password flow. Only the SHA-256 hash of the reset token is ever
+    # stored (never the raw token itself) so a database leak alone can't be
+    # used to take over the account - the raw token only ever exists in the
+    # emailed link.
+    reset_token_hash = db.Column(db.String(64), nullable=True, index=True)
+    reset_token_expires_at = db.Column(db.DateTime(timezone=True), nullable=True)
+
     created_at = db.Column(db.DateTime(timezone=True), default=utcnow, nullable=False)
     updated_at = db.Column(db.DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
 
