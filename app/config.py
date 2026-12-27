@@ -28,6 +28,19 @@ class Config:
         SQLALCHEMY_DATABASE_URI = SQLALCHEMY_DATABASE_URI.replace(
             "postgres://", "postgresql://", 1
         )
+    # Force the psycopg2 driver (the one in requirements.txt) regardless of
+    # which driver the host's connection string names. Neon's Vercel
+    # integration, for one, emits postgresql+psycopg:// (psycopg3), which
+    # would otherwise crash with "No module named 'psycopg'" since only
+    # psycopg2-binary is installed.
+    if SQLALCHEMY_DATABASE_URI.startswith("postgresql+psycopg://"):
+        SQLALCHEMY_DATABASE_URI = SQLALCHEMY_DATABASE_URI.replace(
+            "postgresql+psycopg://", "postgresql+psycopg2://", 1
+        )
+    elif SQLALCHEMY_DATABASE_URI.startswith("postgresql://"):
+        SQLALCHEMY_DATABASE_URI = SQLALCHEMY_DATABASE_URI.replace(
+            "postgresql://", "postgresql+psycopg2://", 1
+        )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
     # --- Admin panel private path ---------------------------------------
