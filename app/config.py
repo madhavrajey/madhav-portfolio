@@ -42,6 +42,15 @@ class Config:
             "postgresql://", "postgresql+psycopg2://", 1
         )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+    # Serverless hosts reuse warm processes across requests, but managed
+    # Postgres (e.g. Neon) silently closes idle connections after a short
+    # timeout. Without pre_ping, the next request to grab that pooled
+    # connection crashes with "SSL connection has been closed unexpectedly"
+    # instead of transparently reconnecting.
+    SQLALCHEMY_ENGINE_OPTIONS = {
+        "pool_pre_ping": True,
+        "pool_recycle": 280,
+    }
 
     # --- Admin panel private path ---------------------------------------
     # This is the single source of truth for the private admin URL prefix.

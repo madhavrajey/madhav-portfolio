@@ -65,44 +65,32 @@ def build_admin_blueprint(url_prefix: str):
             return redirect(url_for("admin.dashboard"))
 
         sent = False
-        diag = None
         if request.method == "POST":
             email = request.form.get("email", "")
             token = start_password_reset(email)
             if token:
                 reset_url = url_for("admin.reset_password", token=token, _external=True)
-                try:
-                    sent_ok = send_email(
-                        subject="Reset your admin password",
-                        to=email.strip().lower(),
-                        body=(
-                            "A password reset was requested for your admin account.\n\n"
-                            f"Reset it here (this link expires in {RESET_TOKEN_TTL_MINUTES} minutes):\n"
-                            f"{reset_url}\n\n"
-                            "If you didn't request this, you can safely ignore this email - "
-                            "your password won't change unless that link is used."
-                        ),
-                    )
-                    diag = f"token_issued=True sent_ok={sent_ok}"
-                except Exception as exc:
-                    sent_ok = False
-                    diag = f"token_issued=True EXCEPTION={type(exc).__name__}: {exc}"
+                sent_ok = send_email(
+                    subject="Reset your admin password",
+                    to=email.strip().lower(),
+                    body=(
+                        "A password reset was requested for your admin account.\n\n"
+                        f"Reset it here (this link expires in {RESET_TOKEN_TTL_MINUTES} minutes):\n"
+                        f"{reset_url}\n\n"
+                        "If you didn't request this, you can safely ignore this email - "
+                        "your password won't change unless that link is used."
+                    ),
+                )
                 if not sent_ok:
                     current_app.logger.warning(
                         "Password reset token was issued but the email could not be sent "
                         "(SMTP not configured or send failed)."
                     )
-            else:
-                diag = "token_issued=False (no matching admin account for that email)"
             # Always the same response whether or not the email exists, so
             # this form can't be used to discover admin accounts.
             sent = True
 
-        return render_template(
-            "admin/forgot_password.html",
-            sent=sent,
-            diag=(diag if request.args.get("diag") == "1" else None),
-        )
+        return render_template("admin/forgot_password.html", sent=sent)
 
     @admin_bp.route("/reset-password/<token>", methods=["GET", "POST"])
     @limiter.limit("10 per hour")
