@@ -418,6 +418,12 @@
       ev.preventDefault();
       stat.textContent = ""; stat.className = "form-status";
       if (!validate()) return;
+      // Browser autofill (e.g. Chrome matching "company"/"website" in saved
+      // profile data) can silently populate the hidden honeypot field even
+      // though a real user never touches it. Clear it right before sending
+      // so genuine submissions never get misclassified as spam.
+      const hp = form.querySelector("#company_website");
+      if (hp) hp.value = "";
       sub.disabled = true;
       sub.querySelector(".btn-label").textContent = "Sending…";
       try {
